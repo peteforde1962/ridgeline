@@ -41,6 +41,20 @@ export default function SignupPage() {
     });
     if (error) { setLoading(false); setError(error.message); return; }
 
+    // Fire a notification to admins so you know immediately when someone
+    // signs up, instead of only discovering it later via /admin. Non-blocking
+    // — swallow errors so a notification hiccup doesn't break the signup UX.
+    fetch("/api/signups/notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email, role,
+        source: typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("src") || null
+          : null,
+      }),
+    }).catch(() => {});
+
     // If we got a session immediately, update the role on the auto-created profile.
     if (data.user && data.session) {
       const patch = { role };

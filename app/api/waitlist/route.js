@@ -33,6 +33,20 @@ export async function POST(request) {
       return Response.json({ error: error.message }, { status: 500 });
     }
 
+    // Fire-and-forget notification to admins. Same endpoint used for signups
+    // — differentiated via a `role` flag so you can tell waitlist vs signup.
+    const origin = new URL(request.url).origin;
+    fetch(`${origin}/api/signups/notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        name: body.name || null,
+        role: "waitlist",
+        source: body.source || null,
+      }),
+    }).catch(() => {});
+
     return Response.json({ ok: true });
   } catch (err) {
     return Response.json({ error: err.message || "Server error" }, { status: 500 });
