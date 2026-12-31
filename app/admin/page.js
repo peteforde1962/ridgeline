@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import PageHeader from "@/components/PageHeader";
+import BroadcastEmailForm from "@/components/BroadcastEmailForm";
 import SubscribeStravaButton from "@/components/SubscribeStravaButton";
 import CoachApprovalRow from "@/components/CoachApprovalRow";
 import TrailGeometryBackfillButton from "@/components/TrailGeometryBackfillButton";
@@ -99,6 +100,9 @@ export default async function AdminPage() {
         <Stat label="New signups (7d)"   v={signups7} sub={`${signups30} in 30d`} />
         <Stat label="Waitlist"           v={waitlistCount ?? 0} />
       </section>
+
+      {/* Broadcast email — send on-brand messages to all users */}
+      <BroadcastEmailForm />
 
       {/* Coach approval queue */}
       <section className="card mb-6">
