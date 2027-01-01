@@ -10,7 +10,7 @@ import Icon from "@/lib/icons";
 // Default template — the beta thank-you message pre-filled. Admin can edit
 // the subject + body before sending, so this doubles as a starting point
 // for any future announcement by swapping the HTML.
-const DEFAULT_SUBJECT = "Thanks for joining the RidgeLine beta 🏔️";
+const DEFAULT_SUBJECT = "Pete here — a thank you + 2 free years for early RidgeLine riders";
 const DEFAULT_HTML = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
@@ -26,10 +26,14 @@ const DEFAULT_HTML = `<!DOCTYPE html>
           <h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:#e8ebec;line-height:1.3;">
             Thanks for joining the beta.
           </h1>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#a7bcc4;">
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#a7bcc4;">
             You're one of the first riders inside RidgeLine. I built it because every training app I tried
             was really a road-cycling app with MTB glued on — and I wanted something that actually understood
             how mountain bikers get better. You're here early, which means your feedback shapes what this becomes.
+          </p>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#a7bcc4;font-style:italic;">
+            If it's been a while since you signed up — apologies for the radio silence.
+            I've been heads-down building. You're about to see a lot more from me.
           </p>
         </td></tr>
 
@@ -39,12 +43,29 @@ const DEFAULT_HTML = `<!DOCTYPE html>
               🎁 Early-access perk
             </div>
             <div style="font-size:16px;font-weight:700;color:#e8ebec;line-height:1.4;">
-              Every beta user gets a free RidgeLine account for 2 years — on us.
+              You get free access for the next 2 years.
             </div>
             <div style="font-size:13px;color:#a7bcc4;margin-top:6px;line-height:1.5;">
-              No surprise charges, no "beta ends, pay us now". You helped build this thing, so you get to ride with it.
+              My way of saying thanks for being here while this thing is still being shaped.
+              No surprise charges, no "beta ends, pay us now."
             </div>
           </div>
+        </td></tr>
+
+        <tr><td style="padding:0 40px 20px;">
+          <h2 style="margin:16px 0 8px;font-size:17px;font-weight:700;color:#e8ebec;">What to do next</h2>
+          <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#a7bcc4;">
+            If you haven't yet: connect Strava or Suunto on your Profile, then set up your plan.
+            Takes 2 minutes. The dashboard starts filling in immediately with your real rides.
+          </p>
+        </td></tr>
+
+        <tr><td align="center" style="padding:0 40px 24px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="background:#f26838;border-radius:10px;">
+            <a href="https://ridgeline-mtb.ca/plan/setup" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:700;color:#1a2a30;text-decoration:none;border-radius:10px;">
+              Set up my plan →
+            </a>
+          </td></tr></table>
         </td></tr>
 
         <tr><td style="padding:0 40px 20px;">
@@ -61,14 +82,6 @@ const DEFAULT_HTML = `<!DOCTYPE html>
           <p style="margin:0;font-size:14px;line-height:1.55;color:#a7bcc4;">
             Short notes, long rants, screenshots — all welcome. Every reply goes straight to me.
           </p>
-        </td></tr>
-
-        <tr><td align="center" style="padding:16px 40px 32px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="background:#f26838;border-radius:10px;">
-            <a href="https://ridgeline-mtb.ca/dashboard" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:700;color:#1a2a30;text-decoration:none;border-radius:10px;">
-              Open RidgeLine →
-            </a>
-          </td></tr></table>
         </td></tr>
 
         <tr><td style="padding:24px 40px 32px;border-top:1px solid #2d5c6c;">

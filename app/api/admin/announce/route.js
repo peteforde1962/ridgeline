@@ -28,6 +28,9 @@ export async function POST(request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || "RidgeLine <briefing@ridgeline-mtb.ca>";
+  // Who replies should go to — typically your real personal inbox. If not set,
+  // falls back to the admin's own email so reply-to is still something useful.
+  const replyTo = process.env.ADMIN_REPLY_TO || me.email;
   if (!apiKey) return Response.json({ error: "RESEND_API_KEY not set" }, { status: 500 });
 
   const admin = adminClient();
@@ -61,7 +64,11 @@ export async function POST(request) {
 
   for (let i = 0; i < recipients.length; i += BATCH) {
     const chunk = recipients.slice(i, i + BATCH);
-    const payload = chunk.map((to) => ({ from, to, subject, html }));
+    // reply_to routes responses to your personal inbox, not the noreply sender.
+    const payload = chunk.map((to) => ({
+      from, to, subject, html,
+      reply_to: replyTo,
+    }));
     try {
       const res = await fetch("https://api.resend.com/emails/batch", {
         method: "POST",
