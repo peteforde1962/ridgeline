@@ -22,9 +22,16 @@ export default function CleanUsersForm() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Load failed");
       setData(json);
-      // Auto-select everything flagged so one click wipes it all.
+      // Auto-select only HIGH-CONFIDENCE junk (unconfirmed email OR known-junk
+      // domain). Keeps the user from accidentally nuking a real person who
+      // happened to use a weird-looking but valid email. For waitlist, which
+      // requires no confirmation, we pre-select everything flagged.
+      const autoProfile = (json.profiles || [])
+        .filter((p) => !p.confirmed || p.reasons.some((r) =>
+          r.includes("disposable") || r.includes("test/junk") || r.includes("ip-literal")))
+        .map((p) => p.id);
       setSelected({
-        profiles: new Set((json.profiles || []).map((p) => p.id)),
+        profiles: new Set(autoProfile),
         waitlist: new Set((json.waitlist || []).map((w) => w.id)),
       });
     } catch (e) { setError(e.message); }
@@ -108,28 +115,59 @@ export default function CleanUsersForm() {
 
           {data.profiles.length > 0 && (
             <>
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--muted)] mb-2">
-                Flagged user accounts
-              </h3>
+              <div className="flex items-baseline justify-between mb-2 gap-2 flex-wrap">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                  Flagged user accounts
+                </h3>
+                {data.unconfirmedOver24h?.length > 0 && (
+                  <button
+                    onClick={() => setSelected((cur) => ({
+                      ...cur,
+                      profiles: new Set(data.unconfirmedOver24h),
+                    }))}
+                    className="btn-ghost text-[11px]"
+                    style={{ padding: "3px 8px" }}
+                    title="Select only users who signed up >24h ago and never clicked their confirmation email — almost certainly fake"
+                  >
+                    Select unconfirmed only ({data.unconfirmedOver24h.length})
+                  </button>
+                )}
+              </div>
               <ul className="space-y-1 mb-4">
-                {data.profiles.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 text-sm p-2 rounded"
-                      style={{ background: "rgba(255,255,255,.03)", border: "1px solid var(--line)" }}>
-                    <input type="checkbox" checked={selected.profiles.has(p.id)}
-                           onChange={() => toggle("profiles", p.id)} />
-                    <div className="flex-1 min-w-0">
-                      <div className="font-mono text-[12px] truncate">{p.email || "(no email)"}</div>
-                      <div className="text-[11px] text-[var(--muted)]">
-                        {p.name ? <>{p.name} · </> : null}
-                        {new Date(p.created_at).toLocaleDateString()}
-                        {" · "}
-                        {p.reasons.map((r) => (
-                          <span key={r} style={{ color: "var(--red,#e87262)", marginRight: 8 }}>{r}</span>
-                        ))}
+                {data.profiles.map((p) => {
+                  const act = p.activity || {};
+                  const hasActivity = (act.rides || 0) + (act.checkins || 0) + (act.sessions || 0) > 0;
+                  return (
+                    <li key={p.id} className="flex items-center gap-3 text-sm p-2 rounded"
+                        style={{
+                          background: "rgba(255,255,255,.03)",
+                          border: `1px solid ${!p.confirmed ? "rgba(232,114,98,.4)" : "var(--line)"}`,
+                        }}>
+                      <input type="checkbox" checked={selected.profiles.has(p.id)}
+                             onChange={() => toggle("profiles", p.id)} />
+                      <div className="flex-1 min-w-0">
+                        <div className="font-mono text-[12px] truncate">{p.email || "(no email)"}</div>
+                        <div className="text-[11px] text-[var(--muted)] flex flex-wrap gap-x-2">
+                          {p.name ? <span>{p.name}</span> : null}
+                          <span>{p.ageDays}d old</span>
+                          <span>{p.confirmed
+                            ? <span style={{ color: "#5cb85c" }}>✓ confirmed</span>
+                            : <span style={{ color: "var(--red,#e87262)" }}>✗ unconfirmed</span>}
+                          </span>
+                          <span title="rides · check-ins · plan sessions">
+                            activity: {act.rides || 0}/{act.checkins || 0}/{act.sessions || 0}
+                            {!hasActivity && <span style={{ color: "var(--muted)" }}> (none)</span>}
+                          </span>
+                        </div>
+                        <div className="text-[11px] mt-0.5">
+                          {p.reasons.map((r) => (
+                            <span key={r} style={{ color: "var(--red,#e87262)", marginRight: 8 }}>{r}</span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
