@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import LogoMark from "@/components/LogoMark";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 function rand6() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -19,9 +20,16 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
   const [company, setCompany] = useState("");   // honeypot
+  const [captchaToken, setCaptchaToken] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState("");
+
+  // CAPTCHA is required only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set.
+  // Lets us deploy the widget without forcing every signup to have a token
+  // while the key is being configured.
+  const captchaRequired = typeof window !== "undefined"
+    && !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   async function handleSignup(e) {
     e.preventDefault();
@@ -46,10 +54,21 @@ export default function SignupPage() {
       ? `${window.location.origin}/dashboard`
       : undefined;
 
+    if (captchaRequired && !captchaToken) {
+      setLoading(false);
+      setError("Please complete the CAPTCHA below before signing up.");
+      return;
+    }
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: redirectTo },
+      options: {
+        emailRedirectTo: redirectTo,
+        // Supabase verifies this token server-side against the secret you
+        // paste into its CAPTCHA config. No-op if CAPTCHA isn't enabled.
+        ...(captchaToken ? { captchaToken } : {}),
+      },
     });
     if (error) { setLoading(false); setError(error.message); return; }
 
@@ -131,10 +150,16 @@ export default function SignupPage() {
           </button>
         </div>
 
+        <TurnstileWidget
+          onToken={(t) => setCaptchaToken(t)}
+          onError={() => setError("CAPTCHA failed to load. Refresh and try again.")}
+        />
+
         {error && <p className="text-[var(--red2,#e87262)] text-sm mb-3">⚠ {error}</p>}
         {info && <p className="text-[var(--green2,#6cc28a)] text-sm mb-3">{info}</p>}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
+        <button type="submit" disabled={loading || (captchaRequired && !captchaToken)}
+                className="btn-primary w-full justify-center">
           {loading ? "Creating account…" : "Create account"}
         </button>
 
