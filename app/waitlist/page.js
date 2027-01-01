@@ -27,6 +27,8 @@ export default function WaitlistPage() {
   const [name, setName] = useState("");
   const [interests, setInterests] = useState("");
   const [source, setSource] = useState("");     // read from ?src=
+  // Honeypot — hidden from real users via CSS, only bots auto-fill it.
+  const [company, setCompany] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -52,6 +54,7 @@ export default function WaitlistPage() {
           name:  name.trim() || null,
           interests: interests.trim() || null,
           source: source || null,
+          company,   // honeypot — server rejects if non-empty
           referrer: typeof document !== "undefined" ? document.referrer || null : null,
         }),
       });
@@ -144,6 +147,23 @@ export default function WaitlistPage() {
               </p>
 
               <form onSubmit={submit} className="space-y-4">
+                {/* Honeypot — invisible to real users (CSS-hidden), bots that
+                    auto-fill every field will populate it. Server returns 200
+                    but silently drops the submission. Positioned absolutely
+                    with aria-hidden so screen readers also skip it. */}
+                <div style={{
+                  position: "absolute", left: "-9999px", top: "-9999px",
+                  width: 1, height: 1, overflow: "hidden",
+                }} aria-hidden="true">
+                  <label htmlFor="company_website">Company (leave blank)</label>
+                  <input
+                    id="company_website" name="company_website"
+                    type="text" tabIndex={-1} autoComplete="off"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label className="field-label">Email</label>

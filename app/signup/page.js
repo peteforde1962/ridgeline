@@ -18,6 +18,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
+  const [company, setCompany] = useState("");   // honeypot
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState("");
@@ -25,6 +26,17 @@ export default function SignupPage() {
   async function handleSignup(e) {
     e.preventDefault();
     setError(""); setInfo(""); setLoading(true);
+
+    // Honeypot — a bot that auto-fills every field will populate this; real
+    // users never see or type into it. Fake a success without actually calling
+    // signUp so the bot moves on without knowing it failed.
+    if (company.trim().length > 0) {
+      setTimeout(() => {
+        setLoading(false);
+        setInfo("Check your email to confirm your account, then sign in.");
+      }, 500);
+      return;
+    }
 
     // Pass emailRedirectTo explicitly so Supabase confirmation links point to
     // the current host (production, preview, or localhost) — not the project's
@@ -72,6 +84,20 @@ export default function SignupPage() {
   return (
     <main className="min-h-screen flex items-center justify-center p-6">
       <form onSubmit={handleSignup} className="card max-w-md w-full">
+        {/* Honeypot — invisible to real users, bots fill it. */}
+        <div style={{
+          position: "absolute", left: "-9999px", top: "-9999px",
+          width: 1, height: 1, overflow: "hidden",
+        }} aria-hidden="true">
+          <label htmlFor="company_url">Company (leave blank)</label>
+          <input
+            id="company_url" name="company_url"
+            type="text" tabIndex={-1} autoComplete="off"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+          />
+        </div>
+
         <div className="flex items-center gap-3 mb-4">
           <LogoMark size={32} />
           <div className="font-extrabold text-xl">RidgeLine</div>

@@ -3,16 +3,38 @@
 // Dedupe by lower(email) via the unique index — friendly error on duplicate.
 
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { isJunk } from "@/lib/email-quality";
 
 export async function POST(request) {
   try {
+    // Rate limit: max 5 waitlist signups per IP per minute. More than enough
+    // for a real person; a bot script trying to seed the table gets 429'd.
+    const limited = checkRateLimit(request, { max: 5, windowMs: 60_000, key: "waitlist" });
+    if (limited) return limited;
+
     const body = await request.json();
+
+    // Honeypot — the "company" field is hidden with CSS in the form. Real
+    // humans never see or fill it; bots that auto-fill every input do. If it
+    // has any value, silently return success (so the bot thinks it worked
+    // and moves on) but don't actually insert.
+    if (body.company && String(body.company).trim().length > 0) {
+      return Response.json({ ok: true, note: "accepted" });
+    }
+
     const email = (body.email || "").trim().toLowerCase();
 
     // Basic validation. Deliberately loose — we're not the postmaster, but we
     // do want to catch obvious typos + empty submits.
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    }
+
+    // Drop obvious junk at the door — disposable providers, test@test.com,
+    // single-char locals, etc. Silent success so bots don't retry with variants.
+    if (isJunk(email)) {
+      return Response.json({ ok: true, note: "accepted" });
     }
 
     const supabase = createClient();

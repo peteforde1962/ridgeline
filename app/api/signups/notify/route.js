@@ -9,12 +9,17 @@
 // leak and no auth-bypassing action.
 
 import { adminClient } from "@/lib/supabase/admin";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   try {
+    // Prevent abuse — a bot can't spam the admin inbox by hammering this.
+    const limited = checkRateLimit(request, { max: 10, windowMs: 60_000, key: "signup-notify" });
+    if (limited) return limited;
+
     const { email, name, role, source } = await request.json();
     if (!email) return Response.json({ error: "email required" }, { status: 400 });
 
